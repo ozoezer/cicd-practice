@@ -1,0 +1,10 @@
+{
+  "name": "cicd-practice",
+  "version": "1.0.0",
+  "description": "A small web page for practising CI/CD",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}
