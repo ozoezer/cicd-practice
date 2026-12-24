@@ -1,4 +1,4 @@
-name: Test
+name: Test and deploy
 
 on: push
 
@@ -11,3 +11,26 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.EC2_HOST }}
+    steps:
+      - name: Prepare the key
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST_KEY: ${{ secrets.EC2_HOST_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy-key
+          chmod 600 ~/.ssh/deploy-key
+          echo "$HOST $HOST_KEY" > ~/.ssh/known_hosts
+
+      - name: Deploy to EC2
+        run: ssh -i ~/.ssh/deploy-key ubuntu@$HOST "cd ~/cicd-practice && git pull && sudo systemctl restart cicd-practice"
+
+      - name: Check the live site
+        run: curl --fail --retry 5 --retry-delay 2 --retry-connrefused http://$HOST:3000
