@@ -4,7 +4,7 @@ const http = require("node:http");
 const port = process.env.PORT || 3000;
 
 const server = http.createServer((request, response) => {
-  response.writeHead(200, { "Content-Type": "text/html" });
+  response.writeHead(500, { "Content-Type": "text/html" });
   response.end("<h1>Git deployed this for me!</h1>");
 });
 
